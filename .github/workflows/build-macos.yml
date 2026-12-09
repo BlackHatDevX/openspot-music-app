@@ -31,6 +31,8 @@ jobs:
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
 
       - name: Cache Rust
         uses: swatinem/rust-cache@v2
@@ -55,17 +57,17 @@ jobs:
           mkdir -p src-tauri/capabilities
           cat > src-tauri/capabilities/default.json <<< "$TAURI_DEFAULT_JSON_CONTENT"
 
-      - name: Build Tauri app
-        run: npm run tauri:build
+      - name: Build Tauri app (Universal)
+        run: npm run tauri:build -- --target universal-apple-darwin
 
       - name: Upload DMG artifact
         uses: actions/upload-artifact@v4
         with:
           name: OpenSpot-DMG
-          path: openspot-desktop/src-tauri/target/release/bundle/dmg/*.dmg
+          path: openspot-desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
 
       - name: Upload APP artifact
         uses: actions/upload-artifact@v4
         with:
           name: OpenSpot-APP
-          path: openspot-desktop/src-tauri/target/release/bundle/macos/*.app
+          path: openspot-desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app
