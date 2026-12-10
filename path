@@ -1,0 +1,46 @@
+import { test, mock } from 'node:test';
+import assert from 'node:assert/strict';
+
+process.env.EXPO_PUBLIC_API_BASE_URL = 'https://api.example.invalid/';
+
+let callCount = 0;
+
+mock.module('axios', {
+  defaultExport: {
+    get: async () => {
+      callCount++;
+      // The requested playlist is empty; the first upstream page has no songs.
+      if (callCount === 1) return { data: {} };
+      // A later, unrelated page happens to contain a song. A correct empty-page
+      // result must never surface it.
+      return { data: { songs: [{ id: 'phantom', title: 'Phantom Song', more_info: {} }] } };
+    },
+  },
+  namedExports: { isAxiosError: () => false },
+});
+mock.module('@tauri-apps/plugin-http', {
+  namedExports: { fetch: async () => ({ ok: false, status: 0 }) },
+});
+mock.module('crypto-js', { defaultExport: {} });
+mock.module('react-native', {
+  namedExports: { Platform: { OS: 'web' } },
+});
+mock.module('../types/music', {
+  namedExports: {
+    SearchResponse: undefined,
+    SearchParams: undefined,
+    Track: undefined,
+    Album: undefined,
+    Artist: undefined,
+    PlaylistSearchItem: undefined,
+  },
+});
+
+const { MusicApi } = await import('./api.ts');
+
+test('empty playlist page returns empty result without a retry', { timeout: 4000 }, async () => {
+  callCount = 0;
+  const result = await MusicApi.getPlaylistSongsPaginated('empty-playlist', 0);
+  assert.deepEqual(result, { tracks: [], total: 0 });
+  assert.equal(callCount, 1, 'an empty first page must not trigger a second request');
+});
