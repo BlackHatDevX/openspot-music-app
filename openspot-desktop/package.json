@@ -2,14 +2,14 @@
   "name": "openspot",
   "main": "index.js",
   "version": "1.0.0",
-"scripts": {
-  "start": "expo start",
-  "web": "expo start --web",
-  "tauri": "tauri",
-  "tauri:dev": "tauri dev",
-  "tauri:build": "tauri build",
-  "lint": "expo lint"
-},
+  "scripts": {
+    "start": "expo start",
+    "web": "expo start --web",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "lint": "expo lint"
+  },
   "dependencies": {
     "@expo/vector-icons": "^14.1.0",
     "@react-native-async-storage/async-storage": "2.1.2",
@@ -23,7 +23,7 @@
     "@tauri-apps/plugin-http": "^2.5.8",
     "@tauri-apps/plugin-shell": "^2.3.5",
     "@tnfangel/ytmusic-api": "^5.3.0",
-    "axios": "^1.10.0",
+    "axios": "^1.23.0",
     "axios-tauri-api-adapter": "^2.0.6",
     "axios-tauri-http-adapter": "^1.1.2",
     "crypto-js": "^4.2.0",
